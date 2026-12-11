@@ -1,0 +1,11 @@
+# 既定では、すべてのファイルをメンテナーが担当する
+* @tuqulore/maintainers
+
+# docs パッケージのコンテンツは担当者を置かない
+# 設定・テーマ・テストコード・public は既定のまま
+/packages/docs/**/*.md
+/packages/docs/assets/
+# VRT の baseline は「VRT update」ワークフローが撮り直してコミットする
+/packages/docs/vrt/__screenshots__/
+# ライセンスは既定のまま
+/packages/docs/LICENSE.md @tuqulore/maintainers
