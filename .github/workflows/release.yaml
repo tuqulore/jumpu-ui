@@ -58,6 +58,8 @@ jobs:
             Release v${VERSION}
 
             **Full Changelog**: ${{ steps.changelog.outputs.url }}
+          # bump 後のファイルをフォーマット済みにして、dispatch された CI で format の自動コミットが出ないようにする
+          pre-commit-command: pnpm format
           github-token: ${{ github.token }}
 
       - name: Cleanup on failure or cancellation

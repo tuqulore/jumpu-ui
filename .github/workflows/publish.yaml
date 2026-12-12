@@ -120,6 +120,8 @@ jobs:
           commit-prefix: chore(alpha)
           pr-base: main
           pr-body: Bump to alpha version v${VERSION}
+          # bump 後のファイルをフォーマット済みにして、dispatch された CI で format の自動コミットが出ないようにする
+          pre-commit-command: pnpm format
           github-token: ${{ github.token }}
 
       - name: Cleanup alpha branch on failure or cancellation
