@@ -29,7 +29,7 @@ jobs:
         github.event.pull_request.head.repo.full_name == github.repository &&
         startsWith(github.event.pull_request.title, 'chore(release):')
       )
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     outputs:
@@ -58,7 +58,7 @@ jobs:
   publish:
     needs: check
     if: needs.check.outputs.tag-exists == 'false'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       id-token: write
@@ -133,7 +133,7 @@ jobs:
   # actions: write は依存パッケージのコードを実行しないこのジョブだけに渡す。
   dispatch-ci:
     needs: publish
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       actions: write
     steps:
