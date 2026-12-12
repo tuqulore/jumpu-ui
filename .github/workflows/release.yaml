@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   release:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: tuqulore/.github/setup@ceb03ad3fd670473547765cd5db0f18133660304 # main
         with:
@@ -78,7 +78,7 @@ jobs:
   # actions: write は依存パッケージのコードを実行しないこのジョブだけに渡す。
   dispatch-ci:
     needs: release
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       actions: write
     steps:

@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   ci:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     outputs:
@@ -33,7 +33,7 @@ jobs:
       needs.ci.outputs.pushed == 'true' &&
       github.event_name != 'workflow_dispatch' &&
       github.ref_type == 'branch'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       actions: write
     steps:
