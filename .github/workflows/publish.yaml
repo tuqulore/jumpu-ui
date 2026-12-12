@@ -15,8 +15,14 @@ concurrency:
 
 jobs:
   check:
+    # workflow_dispatch はデフォルトブランチからの起動に限る。
+    # 任意のブランチで起動されると、そのブランチの依存パッケージが id-token: write を持つ publish ジョブで
+    # インストール・実行されてしまうため。
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event_name == 'workflow_dispatch' &&
+        github.ref == 'refs/heads/main'
+      ) ||
       (
         github.event.pull_request.merged == true &&
         github.event.pull_request.head.ref == 'release' &&
@@ -32,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: tuqulore/.github/resolve-target-sha@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/resolve-target-sha@ceb03ad3fd670473547765cd5db0f18133660304 # main
         id: target
         with:
           default-branch: main
@@ -58,11 +64,11 @@ jobs:
       id-token: write
       pull-requests: write
     steps:
-      - uses: tuqulore/.github/setup@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/setup@ceb03ad3fd670473547765cd5db0f18133660304 # main
         with:
           fetch-depth: 0
 
-      - uses: tuqulore/.github/configure-git@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/configure-git@ceb03ad3fd670473547765cd5db0f18133660304 # main
 
       # 公開物とタグの指すコミットを一致させるため、check で解決した SHA を detached HEAD で checkout する。
       - name: Checkout target sha for publishing
@@ -106,7 +112,7 @@ jobs:
       - name: Checkout default branch for alpha bump
         run: git checkout -B main origin/main
 
-      - uses: tuqulore/.github/bump-and-pr@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/bump-and-pr@ceb03ad3fd670473547765cd5db0f18133660304 # main
         with:
           branch: alpha
           bump-command: pnpm packages:bump-version prerelease --preid alpha --yes --no-git-tag-version
@@ -114,8 +120,27 @@ jobs:
           commit-prefix: chore(alpha)
           pr-base: main
           pr-body: Bump to alpha version v${VERSION}
+          # bump 後のファイルをフォーマット済みにして、dispatch された CI で format の自動コミットが出ないようにする
+          pre-commit-command: pnpm format
           github-token: ${{ github.token }}
 
       - name: Cleanup alpha branch on failure or cancellation
         if: failure() || cancelled()
         run: git push origin :alpha
+
+  # GITHUB_TOKEN による push / PR 作成では他のワークフローが起動しないため、alpha ブランチに対して
+  # 必須チェックを担う CI を workflow_dispatch で起動する。
+  # actions: write は依存パッケージのコードを実行しないこのジョブだけに渡す。
+  dispatch-ci:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch CI for the alpha branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          # 必須チェックを担う CI のワークフローファイル名
+          CI_WORKFLOW: ci.yaml
+        run: gh workflow run "${CI_WORKFLOW}" --repo "${REPOSITORY}" --ref alpha

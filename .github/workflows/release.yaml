@@ -23,11 +23,11 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     steps:
-      - uses: tuqulore/.github/setup@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/setup@ceb03ad3fd670473547765cd5db0f18133660304 # main
         with:
           fetch-depth: 0
 
-      - uses: tuqulore/.github/configure-git@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/configure-git@ceb03ad3fd670473547765cd5db0f18133660304 # main
 
       - name: Find previous release tag
         id: previous-tag
@@ -47,7 +47,7 @@ jobs:
           fi
           echo "url=${URL}" >> "$GITHUB_OUTPUT"
 
-      - uses: tuqulore/.github/bump-and-pr@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/bump-and-pr@ceb03ad3fd670473547765cd5db0f18133660304 # main
         with:
           branch: release
           bump-command: pnpm packages:bump-version ${{ inputs.semver }} --yes --no-git-tag-version
@@ -58,6 +58,8 @@ jobs:
             Release v${VERSION}
 
             **Full Changelog**: ${{ steps.changelog.outputs.url }}
+          # bump 後のファイルをフォーマット済みにして、dispatch された CI で format の自動コミットが出ないようにする
+          pre-commit-command: pnpm format
           github-token: ${{ github.token }}
 
       - name: Cleanup on failure or cancellation
@@ -70,3 +72,20 @@ jobs:
             gh pr close "$EXISTING_PR" || true
           fi
           git push origin :release || true
+
+  # GITHUB_TOKEN による push / PR 作成では他のワークフローが起動しないため、release ブランチに対して
+  # 必須チェックを担う CI を workflow_dispatch で起動する。
+  # actions: write は依存パッケージのコードを実行しないこのジョブだけに渡す。
+  dispatch-ci:
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch CI for the release branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          # 必須チェックを担う CI のワークフローファイル名
+          CI_WORKFLOW: ci.yaml
+        run: gh workflow run "${CI_WORKFLOW}" --repo "${REPOSITORY}" --ref release
