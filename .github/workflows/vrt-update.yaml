@@ -23,14 +23,14 @@ jobs:
       contents: write
     container: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
     steps:
-      - uses: tuqulore/.github/setup@ceb03ad3fd670473547765cd5db0f18133660304 # main
+      - uses: tuqulore/.github/setup@ee099da21f64f1d7db9cd3aed44762d1b90268aa # main
       - run: pnpm --filter @jumpu-ui/docs build
       # NOTE: コンテナ内ではワークスペースの所有者が実行ユーザーと異なり、git が操作を拒否する
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       # NOTE: Playwright は使われなくなった baseline を消さないため、全件消してから撮り直す
       - run: git rm -r --quiet --ignore-unmatch packages/docs/vrt/__screenshots__
       - run: pnpm --filter @jumpu-ui/docs vrt:update
-      - uses: tuqulore/.github/configure-git@ceb03ad3fd670473547765cd5db0f18133660304 # main
+      - uses: tuqulore/.github/configure-git@ee099da21f64f1d7db9cd3aed44762d1b90268aa # main
       - name: Commit updated baseline
         run: |
           git add packages/docs/vrt/__screenshots__

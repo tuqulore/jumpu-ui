@@ -22,7 +22,7 @@ jobs:
     # NOTE: baseline はこのコンテナで生成している。ブラウザとフォントを揃えるため、ランナー上で直接実行しない
     container: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
     steps:
-      - uses: tuqulore/.github/setup@ceb03ad3fd670473547765cd5db0f18133660304 # main
+      - uses: tuqulore/.github/setup@ee099da21f64f1d7db9cd3aed44762d1b90268aa # main
       - run: pnpm --filter @jumpu-ui/docs build
       - run: pnpm --filter @jumpu-ui/docs vrt
       - if: failure()
