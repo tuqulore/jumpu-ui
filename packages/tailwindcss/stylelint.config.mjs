@@ -37,7 +37,8 @@ export default {
     },
   },
   rules: {
-    "at-rule-no-unknown": [true, { ignoreAtRules: ["theme"] }],
+    "at-rule-no-unknown": [true, { ignoreAtRules: ["theme", "apply"] }],
+    "at-rule-prelude-no-invalid": [true, { ignoreAtRules: ["apply"] }],
     "custom-property-empty-line-before": null,
     "custom-property-pattern": null,
     "declaration-block-no-redundant-longhand-properties": null,
