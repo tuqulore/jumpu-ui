@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "@jumpu-ui/tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand: #0097f6;
+  --color-brand-deep: #006fb8;
+}
+
 :root {
   --vp-nav-logo-height: 2rem;
   --vp-c-brand-1: #0097f6;
