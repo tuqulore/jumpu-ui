@@ -31,11 +31,11 @@
     "@tailwindcss/cli": "4.3.5",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "4.3.5",
-    "stylelint": "18.2.0",
+    "stylelint": "18.3.0",
     "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-standard": "41.1.0",
     "tailwindcss": "4.3.5",
-    "vite": "8.4.1"
+    "vite": "8.4.6"
   },
   "peerDependencies": {
     "tailwindcss": "^4"
